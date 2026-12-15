@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml"
+<html lang="pt-BR" xmlns="http://www.w3.org/1999/xhtml"
     xmlns:h="http://xmlns.jcp.org/jsf/html"
     xmlns:f="http://xmlns.jcp.org/jsf/core"
     xmlns:p="http://primefaces.org/ui">
 <h:head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Clientes</title>
+    <h:outputStylesheet name="css/estilo.css" />
 </h:head>
 <h:body>
     <p:growl id="mensagens" globalOnly="true" />
@@ -13,7 +15,7 @@
     <h:form id="lista">
         <p:dataTable id="tabela" var="linha" value="#{clienteController.clientes}"
             emptyMessage="Nenhum cliente cadastrado">
-            <p:column headerText="Id">
+            <p:column headerText="Id" width="60">
                 <h:outputText value="#{linha.id}" />
             </p:column>
             <p:column headerText="Nome">
@@ -25,7 +27,7 @@
             <p:column headerText="E-mail">
                 <h:outputText value="#{linha.email}" />
             </p:column>
-            <p:column headerText="Ações">
+            <p:column headerText="Ações" width="220">
                 <p:commandButton value="Editar" action="#{clienteController.editar(linha)}"
                     process="@this" update=":cadastro :lista:tabela :mensagens" resetValues="true" />
                 <p:commandButton value="Excluir" action="#{clienteController.excluir(linha)}"
