@@ -50,6 +50,16 @@ public class ClienteServiceTest {
         assertEquals("Rodrigo Pires", service.consultar(cliente.getId()).getNome());
     }
 
+    @Test
+    public void naoAlteraClienteJaExcluido() throws NegocioException {
+        service.cadastrar(criarCliente("529.982.247-25"));
+        Cliente cliente = service.buscarTodos().get(0);
+        service.excluir(cliente.getId());
+
+        assertThrows(NegocioException.class, () -> service.alterar(cliente));
+        assertEquals(0, service.buscarTodos().size());
+    }
+
     private Cliente criarCliente(String cpf) {
         Cliente cliente = new Cliente();
         cliente.setNome("Rodrigo");
@@ -71,7 +81,8 @@ public class ClienteServiceTest {
 
         @Override
         public Cliente alterar(Cliente cliente) {
-            return cliente;
+            // Como o merge da JPA: se não existe, cadastra.
+            return consultar(cliente.getId()) == null ? cadastrar(cliente) : cliente;
         }
 
         @Override

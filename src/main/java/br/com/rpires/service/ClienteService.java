@@ -33,6 +33,10 @@ public class ClienteService implements IClienteService {
 
     @Override
     public void alterar(Cliente cliente) throws NegocioException {
+        // Sem esta conferência, o merge cadastraria de novo um cliente já excluído.
+        if (clienteDao.consultar(cliente.getId()) == null) {
+            throw new NegocioException("Este cliente já foi excluído");
+        }
         validar(cliente);
         clienteDao.alterar(cliente);
     }

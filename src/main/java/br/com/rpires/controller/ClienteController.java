@@ -35,7 +35,11 @@ public class ClienteController implements Serializable {
     }
 
     public void cadastrar() {
-        salvar(() -> clienteService.cadastrar(cliente), "Cliente cadastrado");
+        boolean salvou = salvar(() -> clienteService.cadastrar(cliente), "Cliente cadastrado");
+        if (!salvou) {
+            // O id é preenchido antes da gravação. Se ela falha, o cliente continua sendo novo.
+            cliente.setId(null);
+        }
     }
 
     public void atualizar() {
@@ -64,16 +68,18 @@ public class ClienteController implements Serializable {
         return cliente.getId() != null;
     }
 
-    private void salvar(Operacao operacao, String mensagem) {
+    private boolean salvar(Operacao operacao, String mensagem) {
         try {
             operacao.executar();
             init();
             avisar(FacesMessage.SEVERITY_INFO, mensagem);
+            return true;
         } catch (NegocioException e) {
             avisar(FacesMessage.SEVERITY_WARN, e.getMessage());
         } catch (RuntimeException e) {
             avisar(FacesMessage.SEVERITY_ERROR, "Não foi possível concluir. Tente novamente");
         }
+        return false;
     }
 
     private void avisar(FacesMessage.Severity tipo, String texto) {
