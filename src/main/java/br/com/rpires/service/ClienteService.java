@@ -60,7 +60,18 @@ public class ClienteService implements IClienteService {
         // A tela envia com máscara; o banco guarda só os números.
         cliente.setCpf(CpfUtil.somenteNumeros(cliente.getCpf()));
         cliente.setTelefone(CpfUtil.somenteNumeros(cliente.getTelefone()));
+        cliente.setNome(obrigatorio("Nome", cliente.getNome()));
+        cliente.setEmail(obrigatorio("E-mail", cliente.getEmail()));
+        cliente.setEndereco(obrigatorio("Endereço", cliente.getEndereco()));
+        cliente.setCidade(obrigatorio("Cidade", cliente.getCidade()));
+        cliente.setEstado(obrigatorio("Estado", cliente.getEstado()));
 
+        if (!cliente.getTelefone().matches("\\d{10,11}")) {
+            throw new NegocioException("Telefone inválido: digite o DDD e o número");
+        }
+        if (cliente.getNumero() == null || cliente.getNumero() <= 0) {
+            throw new NegocioException("O número precisa ser maior que zero");
+        }
         if (!CpfUtil.isValido(cliente.getCpf())) {
             throw new NegocioException("CPF inválido");
         }
@@ -68,5 +79,13 @@ public class ClienteService implements IClienteService {
         if (existente != null && !existente.getId().equals(cliente.getId())) {
             throw new NegocioException("Já existe um cliente com esse CPF");
         }
+    }
+
+    // Tira os espaços das pontas. Um campo só com espaços conta como vazio.
+    private String obrigatorio(String campo, String valor) throws NegocioException {
+        if (valor == null || valor.isBlank()) {
+            throw new NegocioException(campo + ": preencha este campo");
+        }
+        return valor.strip();
     }
 }

@@ -53,8 +53,8 @@
             <p:message for="cpf" />
 
             <p:outputLabel for="telefone" value="Telefone" />
-            <p:inputMask id="telefone" value="#{clienteController.cliente.telefone}" required="true"
-                mask="(99) 99999-9999" />
+            <p:inputText id="telefone" value="#{clienteController.cliente.telefone}" required="true" maxlength="15"
+                placeholder="(11) 99999-8888" />
             <p:message for="telefone" />
 
             <p:outputLabel for="email" value="E-mail" />

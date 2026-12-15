@@ -5,6 +5,7 @@ import static org.junit.Assert.assertThrows;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import org.junit.Test;
 
@@ -60,11 +61,73 @@ public class ClienteServiceTest {
         assertEquals(0, service.buscarTodos().size());
     }
 
+    @Test
+    public void naoAlteraParaOCpfDeOutroCliente() throws NegocioException {
+        service.cadastrar(criarCliente("529.982.247-25"));
+        service.cadastrar(criarCliente("111.444.777-35"));
+
+        Cliente alterado = criarCliente("529.982.247-25");
+        alterado.setId(2L);
+
+        assertThrows(NegocioException.class, () -> service.alterar(alterado));
+    }
+
+    @Test
+    public void naoAceitaCampoSoComEspacos() {
+        assertRecusa(cliente -> cliente.setNome("   "));
+        assertRecusa(cliente -> cliente.setEmail(" "));
+        assertRecusa(cliente -> cliente.setEndereco(" "));
+        assertRecusa(cliente -> cliente.setCidade(" "));
+        assertRecusa(cliente -> cliente.setEstado(null));
+    }
+
+    @Test
+    public void tiraEspacosDasPontas() throws NegocioException {
+        Cliente cliente = criarCliente("529.982.247-25");
+        cliente.setNome("  Rodrigo Pires ");
+        service.cadastrar(cliente);
+
+        assertEquals("Rodrigo Pires", service.buscarTodos().get(0).getNome());
+    }
+
+    @Test
+    public void aceitaTelefoneFixoERecusaIncompleto() throws NegocioException {
+        assertRecusa(cliente -> cliente.setTelefone("(11) 3333-444"));
+        assertRecusa(cliente -> cliente.setTelefone("(11) 99999-88887"));
+
+        Cliente cliente = criarCliente("529.982.247-25");
+        cliente.setTelefone("(11) 3333-4444");
+        service.cadastrar(cliente);
+
+        assertEquals("1133334444", service.buscarTodos().get(0).getTelefone());
+    }
+
+    @Test
+    public void naoAceitaNumeroZeroOuNegativo() {
+        assertRecusa(cliente -> cliente.setNumero(0));
+        assertRecusa(cliente -> cliente.setNumero(-5));
+        assertRecusa(cliente -> cliente.setNumero(null));
+    }
+
+    // Estraga um dado de um cliente certo e confere que ele não é gravado.
+    private void assertRecusa(Consumer<Cliente> estragar) {
+        Cliente cliente = criarCliente("529.982.247-25");
+        estragar.accept(cliente);
+
+        assertThrows(NegocioException.class, () -> service.cadastrar(cliente));
+        assertEquals(0, service.buscarTodos().size());
+    }
+
     private Cliente criarCliente(String cpf) {
         Cliente cliente = new Cliente();
         cliente.setNome("Rodrigo");
         cliente.setCpf(cpf);
         cliente.setTelefone("(11) 99999-8888");
+        cliente.setEmail("rodrigo@exemplo.com");
+        cliente.setEndereco("Rua das Flores");
+        cliente.setNumero(100);
+        cliente.setCidade("São Paulo");
+        cliente.setEstado("SP");
         return cliente;
     }
 
