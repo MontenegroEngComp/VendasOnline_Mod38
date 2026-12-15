@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="http://xmlns.jcp.org/jsf/html"
+    xmlns:f="http://xmlns.jcp.org/jsf/core"
+    xmlns:p="http://primefaces.org/ui">
+<h:head>
+    <title>Clientes</title>
+</h:head>
+<h:body>
+    <p:growl id="mensagens" globalOnly="true" />
+
+    <h2>Clientes cadastrados</h2>
+    <h:form id="lista">
+        <p:dataTable id="tabela" var="linha" value="#{clienteController.clientes}"
+            emptyMessage="Nenhum cliente cadastrado">
+            <p:column headerText="Id">
+                <h:outputText value="#{linha.id}" />
+            </p:column>
+            <p:column headerText="Nome">
+                <h:outputText value="#{linha.nome}" />
+            </p:column>
+            <p:column headerText="CPF">
+                <h:outputText value="#{linha.cpfFormatado}" />
+            </p:column>
+            <p:column headerText="E-mail">
+                <h:outputText value="#{linha.email}" />
+            </p:column>
+            <p:column headerText="Ações">
+                <p:commandButton value="Editar" action="#{clienteController.editar(linha)}"
+                    process="@this" update=":cadastro :lista:tabela :mensagens" resetValues="true" />
+                <p:commandButton value="Excluir" action="#{clienteController.excluir(linha)}"
+                    process="@this" update=":cadastro :lista:tabela :mensagens" resetValues="true">
+                    <p:confirm header="Atenção" message="Excluir este cliente?" icon="pi pi-exclamation-triangle" />
+                </p:commandButton>
+            </p:column>
+        </p:dataTable>
+
+        <p:confirmDialog global="true">
+            <p:commandButton value="Não" type="button" styleClass="ui-confirmdialog-no" />
+            <p:commandButton value="Sim" type="button" styleClass="ui-confirmdialog-yes" />
+        </p:confirmDialog>
+    </h:form>
+
+    <h2>Dados do cliente</h2>
+    <h:form id="cadastro">
+        <h:panelGrid columns="3" cellpadding="5">
+            <p:outputLabel for="nome" value="Nome" />
+            <p:inputText id="nome" value="#{clienteController.cliente.nome}" required="true" maxlength="50" />
+            <p:message for="nome" />
+
+            <p:outputLabel for="cpf" value="CPF" />
+            <p:inputMask id="cpf" value="#{clienteController.cliente.cpf}" required="true" mask="999.999.999-99" />
+            <p:message for="cpf" />
+
+            <p:outputLabel for="telefone" value="Telefone" />
+            <p:inputMask id="telefone" value="#{clienteController.cliente.telefone}" required="true"
+                mask="(99) 99999-9999" />
+            <p:message for="telefone" />
+
+            <p:outputLabel for="email" value="E-mail" />
+            <p:inputText id="email" value="#{clienteController.cliente.email}" required="true" maxlength="50"
+                validatorMessage="E-mail inválido">
+                <f:validateRegex pattern="[^@\s]+@[^@\s]+\.[^@\s]+" />
+            </p:inputText>
+            <p:message for="email" />
+
+            <p:outputLabel for="endereco" value="Endereço" />
+            <p:inputText id="endereco" value="#{clienteController.cliente.endereco}" required="true" maxlength="100" />
+            <p:message for="endereco" />
+
+            <p:outputLabel for="numero" value="Número" />
+            <p:inputText id="numero" value="#{clienteController.cliente.numero}" required="true" maxlength="6"
+                converterMessage="Digite só números" />
+            <p:message for="numero" />
+
+            <p:outputLabel for="cidade" value="Cidade" />
+            <p:inputText id="cidade" value="#{clienteController.cliente.cidade}" required="true" maxlength="100" />
+            <p:message for="cidade" />
+
+            <p:outputLabel for="estado" value="Estado" />
+            <p:inputText id="estado" value="#{clienteController.cliente.estado}" required="true" maxlength="50" />
+            <p:message for="estado" />
+        </h:panelGrid>
+
+        <p:commandButton value="Cadastrar" action="#{clienteController.cadastrar()}"
+            update="@form :lista:tabela :mensagens" rendered="#{!clienteController.editando}" />
+        <p:commandButton value="Atualizar" action="#{clienteController.atualizar()}"
+            update="@form :lista:tabela :mensagens" rendered="#{clienteController.editando}" />
+        <p:commandButton value="Cancelar" action="#{clienteController.cancelar()}"
+            process="@this" update="@form" resetValues="true" />
+    </h:form>
+
+    <p:link outcome="/index" value="Voltar" />
+</h:body>
+</html>
